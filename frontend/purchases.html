@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">    
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchases</title>
+</head>
+<body>
+
+<h1 style="text-align: center;">Purchases</h1>
+
+<table id="customer_purchases_table" border="1" style="margin-left: auto; margin-right: auto; width: 50%;">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Amount</th>
+        </tr>
+    </thead>
+    <tbody id="customer_purchases_table_body"></tbody>
+</table>
+
+<h2 style="text-align: center;">Add Purchase</h2>
+
+<form id="add_purchase_form" style="margin-left: auto; margin-right: auto; width: 50%;">
+    <label for="product_name">Product Name:</label><br>
+    <input type="text" id="product_name" name="product_name"><br>
+
+    <label for="amount">Amount:</label><br>
+    <input type="number" id="amount" name="amount" step=".01"><br><br>
+
+    <input type="submit" value="Add Purchase">
+</form> 
+
+<script>
+
+    async function fetchCustomerPurchases() {
+        const customerId = new URLSearchParams(window.location.search).get('customer_id');
+
+        const response = await fetch(`http://127.0.0.1:8000/customers/${customerId}/purchases`);
+        const data = await response.json();
+        const purchasesTable = document.getElementById('customer_purchases_table_body');
+        purchasesTable.innerHTML = "";
+
+        data.forEach(purchase => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${purchase.product_name}</td>
+                <td>$${purchase.amount.toFixed(2)}</td>
+            `;
+            purchasesTable.appendChild(row);
+        });
+    }
+
+    fetchCustomerPurchases();
+
+    const form = document.getElementById('add_purchase_form');
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const customerId = new URLSearchParams(window.location.search).get('customer_id');
+        const productName = document.getElementById('product_name').value;
+        const amount = document.getElementById('amount').value;
+
+        await fetch('http://127.0.0.1:8000/purchases', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ 
+                customer_id: parseInt(customerId), 
+                product_name: productName, 
+                amount: parseFloat(amount) })
+        });
+        location.reload();
+    });
+</script>
+
+</body>
+</html>

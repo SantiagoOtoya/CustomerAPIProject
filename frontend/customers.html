@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">    
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers</title>
+</head>
+<body>
+
+<h1 style="text-align: center;">Customers</h1>
+
+<table id="customer_table" border="1" style="margin-left: auto; margin-right: auto; width: 50%;">
+    <thead >
+        <tr >
+            <th>Customer name</th>
+            <th>Email</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="customer_table_body"></tbody>
+</table>
+
+
+<script>
+
+    async function fetchCustomers() {
+        const response = await fetch('http://127.0.0.1:8000/customers');
+        const customers = await response.json();
+        const customerTableBody = document.getElementById('customer_table_body');
+        customerTableBody.innerHTML = "";
+
+        customers.items.forEach(customer => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${customer.name}</td>
+                <td>${customer.email}</td>
+                <td><button onclick="viewCustomerPurchases(${customer.id})">View</button></td>
+            `;
+            customerTableBody.appendChild(row);
+        });
+    }
+
+    function viewCustomerPurchases(customerId) {
+        window.location.href = `purchases.html?customer_id=${customerId}`;
+    }
+
+    fetchCustomers();
+
+</script>
+
+</body>
+</html>
