@@ -14,6 +14,7 @@
         <tr>
             <th>Product</th>
             <th>Amount</th>
+            <th>Date</th>
         </tr>
     </thead>
     <tbody id="customer_purchases_table_body"></tbody>
@@ -42,10 +43,12 @@
         purchasesTable.innerHTML = "";
 
         data.forEach(purchase => {
+            console.log(purchase.date);
             const row = document.createElement('tr');
             row.innerHTML = `
                 <td>${purchase.product_name}</td>
                 <td>$${purchase.amount.toFixed(2)}</td>
+                <td>${new Date(purchase.purchase_date).toLocaleDateString('en-US', {month : 'short', day: 'numeric'})}</td>
             `;
             purchasesTable.appendChild(row);
         });
