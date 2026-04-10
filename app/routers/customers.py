@@ -11,7 +11,7 @@ router = APIRouter()
 def get_customers(name: str | None = Query(None), db: Session = Depends(get_db)):
     query = db.query(models.Customer)
     if name:
-        query = query.filter(models.Customer.name.ilike(f"%{name}%"))
+        query = query.filter(models.Customer.name == name)
 
     return paginate(query)
 
